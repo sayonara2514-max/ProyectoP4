@@ -14,10 +14,10 @@ Route::middleware(['auth'])->group(function () {
         Route::resource('roles', RolController::class);
         Route::resource('entidades', EntidadController::class);
         Route::get('usuarios', [\App\Http\Controllers\UsuarioController::class, 'index'])->name('usuarios.index');
-        Route::get('usuarios/{usuario}/edit', [\App\Http\Controllers\UsuarioController::class, 'edit'])->name('usuarios.edit');
-        Route::put('usuarios/{usuario}', [\App\Http\Controllers\UsuarioController::class, 'update'])->name('usuarios.update');
         Route::get('usuarios/create', [\App\Http\Controllers\UsuarioController::class, 'create'])->name('usuarios.create');
         Route::post('usuarios', [\App\Http\Controllers\UsuarioController::class, 'store'])->name('usuarios.store');
+        Route::get('usuarios/{usuario}/edit', [\App\Http\Controllers\UsuarioController::class, 'edit'])->name('usuarios.edit');
+        Route::put('usuarios/{usuario}', [\App\Http\Controllers\UsuarioController::class, 'update'])->name('usuarios.update');
     });
 
     // Administrador y Tecnico
@@ -32,7 +32,7 @@ Route::middleware(['auth'])->group(function () {
     });
 
     // Planes y Proyectos
-    Route::middleware('rol:Administrador,Técnico de Planificación')->group(function () {
+    Route::middleware('rol:Administrador,Técnico de Planificación,Revisor Institucional,Autoridad Validante')->group(function () {
         Route::resource('planes', PlanController::class);
         Route::resource('proyectos', ProyectoController::class);
     });
@@ -65,9 +65,11 @@ Route::middleware(['auth'])->group(function () {
         ->name('proyectos.devolver')
         ->middleware('rol:Administrador,Revisor Institucional,Autoridad Validante');
 
-    // ODS
+    // ODS y PDN
     Route::get('ods', [\App\Http\Controllers\OdsController::class, 'index'])->name('ods.index');
     Route::get('ods/{ods}', [\App\Http\Controllers\OdsController::class, 'show'])->name('ods.show');
+    Route::get('pdn', [\App\Http\Controllers\PdnController::class, 'index'])->name('pdn.index');
+    Route::get('pdn/{pdn}', [\App\Http\Controllers\PdnController::class, 'show'])->name('pdn.show');
 
     // Auditoria y Reportes
     Route::middleware('rol:Administrador,Auditor')->group(function () {
