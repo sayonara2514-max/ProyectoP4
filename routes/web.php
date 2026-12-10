@@ -31,10 +31,16 @@ Route::middleware(['auth'])->group(function () {
         Route::delete('actividades/{actividad}', [\App\Http\Controllers\PlanActividadController::class, 'destroy'])->name('actividades.destroy');
     });
 
-    // Planes y Proyectos
+    // Planes y Proyectos: crear, editar y eliminar (solo Administrador y Técnico)
+    Route::middleware('rol:Administrador,Técnico de Planificación')->group(function () {
+        Route::resource('planes', PlanController::class)->except(['index', 'show']);
+        Route::resource('proyectos', ProyectoController::class)->except(['index', 'show']);
+    });
+
+    // Planes y Proyectos: solo consultar (los 4 roles del flujo)
     Route::middleware('rol:Administrador,Técnico de Planificación,Revisor Institucional,Autoridad Validante')->group(function () {
-        Route::resource('planes', PlanController::class);
-        Route::resource('proyectos', ProyectoController::class);
+        Route::resource('planes', PlanController::class)->only(['index', 'show']);
+        Route::resource('proyectos', ProyectoController::class)->only(['index', 'show']);
     });
 
     // Flujo de aprobacion de planes
