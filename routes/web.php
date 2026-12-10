@@ -2,7 +2,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\{RolController, EntidadController, PlanController,
     ObjetivoEstrategicoController, ProgramaController, ProyectoController,
-    MetaController, IndicadorController, AuditoriaController};
+    AuditoriaController};
 
 Route::get('/', fn() => redirect('/dashboard'));
 
@@ -21,9 +21,7 @@ Route::middleware(['auth'])->group(function () {
     });
 
     // Administrador y Tecnico
-    Route::middleware('rol:Administrador,Técnico de Planificación')->group(function () {
-        Route::resource('metas', MetaController::class);
-        Route::resource('indicadores', IndicadorController::class);
+    Route::middleware('rol:Administrador,Técnico de Planificación')->group(function () {   
         Route::resource('objetivos', ObjetivoEstrategicoController::class);
         Route::resource('programas', ProgramaController::class);
         Route::get('planes/{id}/actividades', [\App\Http\Controllers\PlanActividadController::class, 'index'])->name('planes.actividades.index');

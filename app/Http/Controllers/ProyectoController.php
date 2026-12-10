@@ -26,7 +26,7 @@ class ProyectoController extends Controller {
     return redirect()->route('proyectos.index')->with('success', 'Proyecto creado en estado Formulado.');
     }
     public function show(Proyecto $proyecto) {
-        $proyecto->load('programa', 'metas.indicadores');
+        $proyecto->load('programa');
         return view('proyectos.show', compact('proyecto'));
     }
     public function edit(Proyecto $proyecto) {
