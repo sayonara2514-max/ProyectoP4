@@ -78,6 +78,7 @@ Route::middleware(['auth'])->group(function () {
     Route::middleware('rol:Administrador,Auditor')->group(function () {
         Route::resource('auditorias', AuditoriaController::class)->only(['index', 'show']);
         Route::get('reportes', [\App\Http\Controllers\ReporteController::class, 'index'])->name('reportes.index');
+        Route::get('reportes/generar', [\App\Http\Controllers\ReporteController::class, 'generar'])->name('reportes.generar');
         Route::get('reportes/planes/pdf', [\App\Http\Controllers\ReporteController::class, 'planespdf'])->name('reportes.planes.pdf');
         Route::get('reportes/planes/csv', [\App\Http\Controllers\ReporteController::class, 'planescsv'])->name('reportes.planes.csv');
         Route::get('reportes/proyectos/pdf', [\App\Http\Controllers\ReporteController::class, 'proyectospdf'])->name('reportes.proyectos.pdf');

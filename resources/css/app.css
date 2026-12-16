@@ -2,4 +2,4 @@
 @tailwind components;
 @tailwind utilities;
 /* Oculta los pasos del formulario mientras carga Alpine */
-[x-cloak] { display: none !important; }
+[x-cloak] { display: none !important; } 

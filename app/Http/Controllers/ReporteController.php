@@ -7,14 +7,45 @@ use Illuminate\Http\Request;
 class ReporteController extends Controller {
 
     public function index() {
-    $entidades = Entidad::all();
-    $usuarios = \App\Models\User::with('rol')->get();
-    return view('reportes.index', compact('entidades', 'usuarios'));
-  }
+        $entidades = Entidad::all();
+        $usuarios = \App\Models\User::with('rol')->get();
+        return view('reportes.index', compact('entidades', 'usuarios'));
+    }
+
+    // REPORTE INTEGRAL: recibe el formulario unico y llama al reporte elegido
+    public function generar(Request $request) {
+        $request->validate([
+            'reporte'     => 'required|in:planes,proyectos,objetivos,entidades,ods,auditoria,actividad',
+            'formato'     => 'required|in:pdf,csv',
+            'fecha_desde' => 'nullable|date',
+            'fecha_hasta' => 'nullable|date',
+        ]);
+        if ($request->fecha_desde && $request->fecha_hasta && $request->fecha_hasta < $request->fecha_desde) {
+            return back()->withInput()->withErrors(['fecha_hasta' => 'La fecha "Hasta" debe ser igual o posterior a la fecha "Desde".']);
+        }
+
+        $pdf = $request->formato === 'pdf';
+        return match ($request->reporte) {
+            'planes'    => $pdf ? $this->planespdf($request)           : $this->planescsv($request),
+            'proyectos' => $pdf ? $this->proyectospdf($request)        : $this->proyectoscsv($request),
+            'objetivos' => $pdf ? $this->objetivospdf($request)        : $this->objetivoscsv($request),
+            'entidades' => $pdf ? $this->entidadespdf($request)        : $this->entidadescsv($request),
+            'ods'       => $pdf ? $this->odspdf()                      : $this->odscsv(),
+            'auditoria' => $pdf ? $this->auditoriapdf($request)        : $this->auditoriacsv($request),
+            'actividad' => $pdf ? $this->actividadusuariopdf($request) : $this->actividadusuariocsv($request),
+        };
+    }
+
+    // Filtro de fechas comun para todos los reportes
+    private function filtrarFechas($query, Request $request, string $columna = 'created_at') {
+        if ($request->fecha_desde) $query->whereDate($columna, '>=', $request->fecha_desde);
+        if ($request->fecha_hasta) $query->whereDate($columna, '<=', $request->fecha_hasta);
+        return $query;
+    }
 
     // PLANES
     public function planespdf(Request $request) {
-        $query = Plan::with('entidad');
+        $query = $this->filtrarFechas(Plan::with('entidad'), $request);
         if ($request->entidad_id) $query->where('entidad_id', $request->entidad_id);
         if ($request->estado) $query->where('estado', $request->estado);
         $planes = $query->get();
@@ -22,7 +53,7 @@ class ReporteController extends Controller {
         return $pdf->download('reporte_planes.pdf');
     }
     public function planescsv(Request $request) {
-        $query = Plan::with('entidad');
+        $query = $this->filtrarFechas(Plan::with('entidad'), $request);
         if ($request->entidad_id) $query->where('entidad_id', $request->entidad_id);
         if ($request->estado) $query->where('estado', $request->estado);
         $planes = $query->get();
@@ -40,7 +71,7 @@ class ReporteController extends Controller {
 
     // PROYECTOS
     public function proyectospdf(Request $request) {
-        $query = Proyecto::with('programa');
+        $query = $this->filtrarFechas(Proyecto::with('programa'), $request);
         if ($request->estado) $query->where('estado', $request->estado);
         if ($request->tipo) $query->where('tipo', $request->tipo);
         $proyectos = $query->get();
@@ -48,7 +79,7 @@ class ReporteController extends Controller {
         return $pdf->download('reporte_proyectos.pdf');
     }
     public function proyectoscsv(Request $request) {
-        $query = Proyecto::with('programa');
+        $query = $this->filtrarFechas(Proyecto::with('programa'), $request);
         if ($request->estado) $query->where('estado', $request->estado);
         if ($request->tipo) $query->where('tipo', $request->tipo);
         $proyectos = $query->get();
@@ -66,7 +97,7 @@ class ReporteController extends Controller {
 
     // OBJETIVOS
     public function objetivospdf(Request $request) {
-        $query = ObjetivoEstrategico::with('entidad');
+        $query = $this->filtrarFechas(ObjetivoEstrategico::with('entidad'), $request);
         if ($request->entidad_id) $query->where('entidad_id', $request->entidad_id);
         if ($request->estado) $query->where('estado', $request->estado);
         $objetivos = $query->get();
@@ -74,7 +105,7 @@ class ReporteController extends Controller {
         return $pdf->download('reporte_objetivos.pdf');
     }
     public function objetivoscsv(Request $request) {
-        $query = ObjetivoEstrategico::with('entidad');
+        $query = $this->filtrarFechas(ObjetivoEstrategico::with('entidad'), $request);
         if ($request->entidad_id) $query->where('entidad_id', $request->entidad_id);
         if ($request->estado) $query->where('estado', $request->estado);
         $objetivos = $query->get();
@@ -90,7 +121,7 @@ class ReporteController extends Controller {
         return response()->stream($callback, 200, $headers);
     }
 
-    // ODS
+    // ODS (catalogo: no se filtra por fechas)
     public function odspdf() {
         $ods = Ods::with('metas.indicadores')->get();
         $pdf = Pdf::loadView('reportes.ods_pdf', compact('ods'));
@@ -112,9 +143,9 @@ class ReporteController extends Controller {
         return response()->stream($callback, 200, $headers);
     }
 
-    // AUDITORIA
+    // AUDITORIA (se filtra por la fecha y hora de la accion)
     public function auditoriapdf(Request $request) {
-        $query = Auditoria::with('usuario');
+        $query = $this->filtrarFechas(Auditoria::with('usuario'), $request, 'fecha_hora');
         if ($request->modulo) $query->where('modulo', $request->modulo);
         if ($request->accion) $query->where('accion', $request->accion);
         $auditorias = $query->latest('fecha_hora')->get();
@@ -122,7 +153,7 @@ class ReporteController extends Controller {
         return $pdf->download('reporte_auditoria.pdf');
     }
     public function auditoriacsv(Request $request) {
-        $query = Auditoria::with('usuario');
+        $query = $this->filtrarFechas(Auditoria::with('usuario'), $request, 'fecha_hora');
         if ($request->modulo) $query->where('modulo', $request->modulo);
         if ($request->accion) $query->where('accion', $request->accion);
         $auditorias = $query->latest('fecha_hora')->get();
@@ -140,7 +171,7 @@ class ReporteController extends Controller {
 
     // ENTIDADES
     public function entidadespdf(Request $request) {
-        $query = Entidad::query();
+        $query = $this->filtrarFechas(Entidad::query(), $request);
         if ($request->nivel_gobierno) $query->where('nivel_gobierno', $request->nivel_gobierno);
         if ($request->estado) $query->where('estado', $request->estado);
         $entidades = $query->get();
@@ -148,7 +179,7 @@ class ReporteController extends Controller {
         return $pdf->download('reporte_entidades.pdf');
     }
     public function entidadescsv(Request $request) {
-        $query = Entidad::query();
+        $query = $this->filtrarFechas(Entidad::query(), $request);
         if ($request->nivel_gobierno) $query->where('nivel_gobierno', $request->nivel_gobierno);
         if ($request->estado) $query->where('estado', $request->estado);
         $entidades = $query->get();
@@ -163,29 +194,31 @@ class ReporteController extends Controller {
         };
         return response()->stream($callback, 200, $headers);
     }
+
+    // ACTIVIDAD POR USUARIO (se filtra por la fecha y hora de la accion)
     public function actividadusuariopdf(Request $request) {
-    $query = Auditoria::with('usuario');
-    if ($request->user_id) $query->where('user_id', $request->user_id);
-    if ($request->modulo) $query->where('modulo', $request->modulo);
-    $auditorias = $query->latest('fecha_hora')->get();
-    $usuarios = \App\Models\User::all();
-    $pdf = Pdf::loadView('reportes.actividad_usuario_pdf', compact('auditorias', 'usuarios', 'request'));
-    return $pdf->download('reporte_actividad_usuario.pdf');
+        $query = $this->filtrarFechas(Auditoria::with('usuario'), $request, 'fecha_hora');
+        if ($request->user_id) $query->where('user_id', $request->user_id);
+        if ($request->modulo) $query->where('modulo', $request->modulo);
+        $auditorias = $query->latest('fecha_hora')->get();
+        $usuarios = \App\Models\User::all();
+        $pdf = Pdf::loadView('reportes.actividad_usuario_pdf', compact('auditorias', 'usuarios', 'request'));
+        return $pdf->download('reporte_actividad_usuario.pdf');
     }
     public function actividadusuariocsv(Request $request) {
-    $query = Auditoria::with('usuario');
-    if ($request->user_id) $query->where('user_id', $request->user_id);
-    if ($request->modulo) $query->where('modulo', $request->modulo);
-    $auditorias = $query->latest('fecha_hora')->get();
-    $headers = ['Content-Type' => 'text/csv', 'Content-Disposition' => 'attachment; filename=reporte_actividad_usuario.csv'];
-    $callback = function() use ($auditorias) {
-        $file = fopen('php://output', 'w');
-        fputcsv($file, ['Fecha/Hora','Usuario','Rol','Modulo','Accion']);
-        foreach ($auditorias as $a) {
-            fputcsv($file, [$a->fecha_hora, $a->usuario->name ?? 'N/A', $a->usuario->rol?->nombre ?? 'N/A', $a->modulo, $a->accion]);
-        }
-        fclose($file);
-    };
-    return response()->stream($callback, 200, $headers);
+        $query = $this->filtrarFechas(Auditoria::with('usuario'), $request, 'fecha_hora');
+        if ($request->user_id) $query->where('user_id', $request->user_id);
+        if ($request->modulo) $query->where('modulo', $request->modulo);
+        $auditorias = $query->latest('fecha_hora')->get();
+        $headers = ['Content-Type' => 'text/csv', 'Content-Disposition' => 'attachment; filename=reporte_actividad_usuario.csv'];
+        $callback = function() use ($auditorias) {
+            $file = fopen('php://output', 'w');
+            fputcsv($file, ['Fecha/Hora','Usuario','Rol','Modulo','Accion']);
+            foreach ($auditorias as $a) {
+                fputcsv($file, [$a->fecha_hora, $a->usuario->name ?? 'N/A', $a->usuario->rol?->nombre ?? 'N/A', $a->modulo, $a->accion]);
+            }
+            fclose($file);
+        };
+        return response()->stream($callback, 200, $headers);
     }
 }
