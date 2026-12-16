@@ -12,7 +12,6 @@
         ['texto' => 'ODS - PND',  'ruta' => 'ods.index',        'activo' => 'ods.*',        'roles' => ['Administrador', 'Técnico de Planificación']],
         ['texto' => 'Auditoria',  'ruta' => 'auditorias.index', 'activo' => 'auditorias.*', 'roles' => ['Administrador', 'Auditor']],
         ['texto' => 'Reportes',   'ruta' => 'reportes.index',   'activo' => 'reportes.*',   'roles' => ['Administrador', 'Auditor']],
-        ['texto' => 'Roles',      'ruta' => 'roles.index',      'activo' => 'roles.*',      'roles' => ['Administrador']],
         ['texto' => 'Usuarios',   'ruta' => 'usuarios.index',   'activo' => 'usuarios.*',   'roles' => ['Administrador']],
     ];
 @endphp

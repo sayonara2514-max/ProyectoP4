@@ -1,23 +1,15 @@
 <x-app-layout>
-<x-slot name="header"><h2 class="font-semibold text-xl">Gestion de Usuarios del Sistema</h2></x-slot>
+<x-slot name="header"><h2 class="font-semibold text-xl">Gestión de Usuarios del Sistema</h2></x-slot>
 <div class="py-6">
     <div class="flex justify-between items-center mb-4">
-        <p class="text-sm text-gray-500">Administracion de usuarios y asignacion de roles de acceso</p>
+        <p class="text-sm text-gray-500">Administración de Usuarios</p>
         <a href="{{ route('usuarios.create') }}" class="bg-blue-700 text-white px-4 py-2 rounded hover:bg-blue-800 text-sm font-medium">+ Nuevo Usuario</a>
     </div>
 
-    <div class="grid grid-cols-3 gap-4 mb-4">
-        <div class="bg-white rounded-lg shadow p-4 text-center border-l-4 border-blue-600">
+     <div class="flex justify-center mb-4">
+        <div class="w-full max-w-xs bg-white rounded-lg shadow p-4 text-center border-l-4 border-blue-600">
             <p class="text-2xl font-bold text-blue-700">{{ count($usuarios) }}</p>
             <p class="text-xs text-gray-500 mt-1">Total Usuarios</p>
-        </div>
-        <div class="bg-white rounded-lg shadow p-4 text-center border-l-4 border-green-500">
-            <p class="text-2xl font-bold text-green-600">{{ collect($usuarios)->filter(fn($u) => $u->rol)->count() }}</p>
-            <p class="text-xs text-gray-500 mt-1">Con Rol Asignado</p>
-        </div>
-        <div class="bg-white rounded-lg shadow p-4 text-center border-l-4 border-red-400">
-            <p class="text-2xl font-bold text-red-500">{{ collect($usuarios)->filter(fn($u) => !$u->rol)->count() }}</p>
-            <p class="text-xs text-gray-500 mt-1">Sin Rol</p>
         </div>
     </div>
 
@@ -48,7 +40,13 @@
                 </td>
                 <td class="p-3 text-xs text-gray-400">{{ $u->created_at->format('d/m/Y') }}</td>
                 <td class="p-3 space-x-2">
-                    <a href="{{ route('usuarios.edit', $u->id) }}" class="text-yellow-600 text-xs hover:underline">Asignar Rol</a>
+                    <a href="{{ route('usuarios.edit', $u->id) }}" class="text-yellow-600 text-xs hover:underline">Editar</a>
+                    @if($u->id !== auth()->id())
+                        <form action="{{ route('usuarios.destroy', $u->id) }}" method="POST" class="inline" onsubmit="return confirm('¿Eliminar al usuario {{ $u->name }}?')">
+                            @csrf @method('DELETE')
+                            <button class="text-red-600 text-xs hover:underline">Eliminar</button>
+                        </form>
+                    @endif
                 </td>
             </tr>
             @empty

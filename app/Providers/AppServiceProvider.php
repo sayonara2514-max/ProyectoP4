@@ -17,7 +17,7 @@ class AppServiceProvider extends ServiceProvider
         Route::bind('plan', fn($value) => \App\Models\Plan::where('id', $value)->firstOrFail());
         Route::bind('plane', fn($value) => \App\Models\Plan::where('id', $value)->firstOrFail());
         Route::bind('indicadore', fn($value) => \App\Models\Indicador::findOrFail($value));
-        Route::bind('role', fn($value) => \App\Models\Rol::findOrFail($value));
+  
 
         Proyecto::observe(AuditoriaObserver::class);
         Plan::observe(AuditoriaObserver::class);
