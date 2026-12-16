@@ -7,7 +7,7 @@ use App\Http\Controllers\{RolController, EntidadController, PlanController,
 Route::get('/', fn() => redirect('/dashboard'));
 
 Route::middleware(['auth'])->group(function () {
-    Route::get('/dashboard', fn() => view('dashboard'))->name('dashboard');
+        Route::get('/dashboard', [\App\Http\Controllers\DashboardController::class, 'index'])->name('dashboard');
 
     // Solo Administrador
     Route::middleware('rol:Administrador')->group(function () {

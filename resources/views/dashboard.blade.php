@@ -1,132 +1,77 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800">Sistema de Planificacion Publica - SNP</h2>
-    </x-slot>
+<x-slot name="header">
+    <h2 class="font-semibold text-xl text-gray-800">Panel de control</h2>
+</x-slot>
 
-    <div class="py-6 max-w-7xl mx-auto px-4">
-        <div class="bg-white rounded-lg shadow p-6 mb-6">
-            <h3 class="text-2xl font-bold text-gray-800 mb-1">Bienvenido, {{ auth()->user()->name }}</h3>
-            <p class="text-gray-500">Rol: <span class="font-semibold text-blue-600">{{ auth()->user()->rol?->nombre ?? 'Sin rol asignado' }}</span></p>
+@php
+    // Textos y colores de las tarjetas
+    $tarjetas = [
+        ['texto' => 'Planes',                       'valor' => $totales['planes'],    'borde' => 'border-green-600'],
+        ['texto' => 'Programas',                    'valor' => $totales['programas'], 'borde' => 'border-purple-600'],
+        ['texto' => 'Proyectos',                    'valor' => $totales['proyectos'], 'borde' => 'border-yellow-500'],
+        ['texto' => 'Objetivos Estrategicos (OEI)', 'valor' => $totales['objetivos'], 'borde' => 'border-teal-600'],
+        ['texto' => 'ODS',                          'valor' => $totales['ods'],       'borde' => 'border-blue-600'],
+        ['texto' => 'Objetivos del PND',            'valor' => $totales['pnd'],       'borde' => 'border-indigo-600'],
+    ];
+    // Nombre y color de cada estado
+    $estados = [
+        'formulado'   => ['texto' => 'Formulado',   'color' => 'bg-blue-500'],
+        'en_revision' => ['texto' => 'En revision', 'color' => 'bg-yellow-400'],
+        'validado'    => ['texto' => 'Validado',    'color' => 'bg-purple-500'],
+        'aprobado'    => ['texto' => 'Aprobado',    'color' => 'bg-green-500'],
+    ];
+@endphp
+
+<div class="space-y-6">
+
+    <!-- 1. Bienvenida y pendientes segun el rol -->
+    <div class="bg-white rounded-lg shadow p-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+            <h3 class="text-2xl font-bold text-gray-800">Bienvenido, {{ auth()->user()->name }}</h3>
+            <p class="text-gray-500">Rol: <span class="font-semibold text-blue-700">{{ $rol ?? 'Sin rol asignado' }}</span></p>
         </div>
+        @if($pendientes)
+            <div class="bg-yellow-50 border border-yellow-200 rounded-lg px-5 py-3">
+                <p class="text-3xl font-bold text-yellow-700">{{ $pendientes['total'] }}</p>
+                <p class="text-sm text-yellow-800">{{ $pendientes['texto'] }}</p>
+            </div>
+        @endif
+    </div>
 
-<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+    <!-- 2. Tarjetas con los totales -->
+    <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
+        @foreach($tarjetas as $t)
+            <div class="bg-white rounded-lg shadow p-4 border-l-4 {{ $t['borde'] }}">
+                <p class="text-3xl font-bold text-gray-800">{{ $t['valor'] }}</p>
+                <p class="text-sm text-gray-500 mt-1">{{ $t['texto'] }}</p>
+            </div>
+        @endforeach
+    </div>
 
-    @if(auth()->user()->rol?->nombre === 'Administrador')
-        <a href="{{ route('entidades.index') }}" class="bg-indigo-600 text-white rounded-lg p-4 shadow hover:bg-indigo-700">
-            <p class="text-3xl"></p>
-            <p class="text-lg font-semibold mt-2">Entidades</p>
-            <p class="text-xs opacity-80">Configuracion institucional</p>
-        </a>
-        <a href="{{ route('objetivos.index') }}" class="bg-teal-600 text-white rounded-lg p-4 shadow hover:bg-teal-700">
-            <p class="text-3xl"></p>
-            <p class="text-lg font-semibold mt-2">Objetivos</p>
-            <p class="text-xs opacity-80">OE - ODS - PDN</p>
-        </a>
-        <a href="{{ route('roles.index') }}" class="bg-gray-600 text-white rounded-lg p-4 shadow hover:bg-gray-700">
-            <p class="text-3xl"></p>
-            <p class="text-lg font-semibold mt-2">Roles</p>
-            <p class="text-xs opacity-80">Gestion de roles</p>
-        </a>
-        <a href="{{ route('usuarios.index') }}" class="bg-gray-800 text-white rounded-lg p-4 shadow hover:bg-gray-900">
-            <p class="text-3xl"></p>
-            <p class="text-lg font-semibold mt-2">Usuarios</p>
-            <p class="text-xs opacity-80">Gestion de usuarios</p>
-        </a>
-        <a href="{{ route('planes.index') }}" class="bg-green-600 text-white rounded-lg p-4 shadow hover:bg-green-700">
-            <p class="text-3xl"></p>
-            <p class="text-lg font-semibold mt-2">Planes</p>
-            <p class="text-xs opacity-80">Planificacion estrategica</p>
-        </a>
-        <a href="{{ route('programas.index') }}" class="bg-purple-600 text-white rounded-lg p-4 shadow hover:bg-purple-700">
-            <p class="text-3xl"></p>
-            <p class="text-lg font-semibold mt-2">Programas</p>
-            <p class="text-xs opacity-80">Gestion de programas</p>
-        </a>
-        <a href="{{ route('proyectos.index') }}" class="bg-yellow-600 text-white rounded-lg p-4 shadow hover:bg-yellow-700">
-            <p class="text-3xl"></p>
-            <p class="text-lg font-semibold mt-2">Proyectos</p>
-            <p class="text-xs opacity-80">Inversion publica</p>
-        </a>
-        <a href="{{ route('auditorias.index') }}" class="bg-red-700 text-white rounded-lg p-4 shadow hover:bg-red-800">
-            <p class="text-3xl"></p>
-            <p class="text-lg font-semibold mt-2">Auditoria</p>
-            <p class="text-xs opacity-80">Registro de actividades</p>
-        </a>
-    @endif
-
-   @if(auth()->user()->rol?->nombre === 'Técnico de Planificación')
-    <a href="{{ route('planes.index') }}" class="bg-green-600 text-white rounded-lg p-4 shadow hover:bg-green-700">
-        <p class="text-3xl"></p>
-        <p class="text-lg font-semibold mt-2">Planes</p>
-        <p class="text-xs opacity-80">Planificacion estrategica</p>
-    </a>
-    <a href="{{ route('programas.index') }}" class="bg-purple-600 text-white rounded-lg p-4 shadow hover:bg-purple-700">
-        <p class="text-3xl"></p>
-        <p class="text-lg font-semibold mt-2">Programas</p>
-        <p class="text-xs opacity-80">Gestion de programas</p>
-    </a>
-    <a href="{{ route('proyectos.index') }}" class="bg-yellow-600 text-white rounded-lg p-4 shadow hover:bg-yellow-700">
-        <p class="text-3xl"></p>
-        <p class="text-lg font-semibold mt-2">Proyectos</p>
-        <p class="text-xs opacity-80">Inversion publica</p>
-    </a>
-    <a href="{{ route('objetivos.index') }}" class="bg-teal-600 text-white rounded-lg p-4 shadow hover:bg-teal-700">
-        <p class="text-3xl"></p>
-        <p class="text-lg font-semibold mt-2">Objetivos</p>
-        <p class="text-xs opacity-80">Objetivos estrategicos</p>
-    </a>
-    <a href="{{ route('ods.index') }}" class="bg-green-800 text-white rounded-lg p-4 shadow hover:bg-green-900">
-        <p class="text-3xl"></p>
-        <p class="text-lg font-semibold mt-2">Catalogo</p>
-        <p class="text-xs opacity-80">ODS y PDN</p>
-    </a>
-@endif
-
-    @if(auth()->user()->rol?->nombre === 'Revisor Institucional')
-        <a href="{{ route('planes.index') }}" class="bg-green-600 text-white rounded-lg p-4 shadow hover:bg-green-700">
-            <p class="text-3xl"></p>
-            <p class="text-lg font-semibold mt-2">Planes en Revision</p>
-            <p class="text-xs opacity-80">Revisar y validar planes</p>
-        </a>
-        <a href="{{ route('proyectos.index') }}" class="bg-yellow-600 text-white rounded-lg p-4 shadow hover:bg-yellow-700">
-            <p class="text-3xl"></p>
-            <p class="text-lg font-semibold mt-2">Proyectos en Revision</p>
-            <p class="text-xs opacity-80">Revisar y validar proyectos</p>
-        </a>
-    @endif
-
-    @if(auth()->user()->rol?->nombre === 'Autoridad Validante')
-        <a href="{{ route('planes.index') }}" class="bg-green-600 text-white rounded-lg p-4 shadow hover:bg-green-700">
-            <p class="text-3xl"></p>
-            <p class="text-lg font-semibold mt-2">Planes para Aprobar</p>
-            <p class="text-xs opacity-80">Aprobar planes validados</p>
-        </a>
-        <a href="{{ route('proyectos.index') }}" class="bg-yellow-600 text-white rounded-lg p-4 shadow hover:bg-yellow-700">
-            <p class="text-3xl"></p>
-            <p class="text-lg font-semibold mt-2">Proyectos para Aprobar</p>
-            <p class="text-xs opacity-80">Aprobar proyectos validados</p>
-        </a>
-    @endif
-
-@if(auth()->user()->rol?->nombre === 'Auditor')
-    <a href="{{ route('auditorias.index') }}" class="bg-red-700 text-white rounded-lg p-4 shadow hover:bg-red-800">
-        <p class="text-3xl"></p>
-        <p class="text-lg font-semibold mt-2">Auditoria</p>
-        <p class="text-xs opacity-80">Registro de actividades</p>
-    </a>
-    <a href="{{ route('reportes.index') }}" class="bg-blue-700 text-white rounded-lg p-4 shadow hover:bg-blue-800">
-        <p class="text-3xl"></p>
-        <p class="text-lg font-semibold mt-2">Reportes</p>
-        <p class="text-xs opacity-80">Generacion de reportes</p>
-    </a>
-@endif
+    <!-- 3. Planes y proyectos por estado -->
+    <div class="grid md:grid-cols-2 gap-6">
+        @foreach(['Planes por estado' => $planesPorEstado, 'Proyectos por estado' => $proyectosPorEstado] as $titulo => $datos)
+            @php $suma = array_sum($datos); @endphp
+            <div class="bg-white rounded-lg shadow p-6">
+                <h4 class="font-semibold text-gray-700 mb-4">{{ $titulo }}</h4>
+                @foreach($estados as $clave => $e)
+                    @php
+                        $cantidad = $datos[$clave] ?? 0;
+                        $porcentaje = $suma > 0 ? round($cantidad / $suma * 100) : 0;
+                    @endphp
+                    <div class="mb-3">
+                        <div class="flex justify-between text-sm mb-1">
+                            <span class="text-gray-600">{{ $e['texto'] }}</span>
+                            <span class="font-semibold text-gray-800">{{ $cantidad }}</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="{{ $e['color'] }} h-2 rounded-full" style="width: {{ $porcentaje }}%"></div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        @endforeach
+    </div>
 
 </div>
-        </div>
-
-        <div class="bg-white rounded-lg shadow p-6">
-            <h4 class="font-semibold text-gray-700 mb-3">Acerca del Sistema</h4>
-            <p class="text-gray-600 text-sm">Sistema Integrado de Planificacion e Inversion Publica (SIPeIP) - Secretaria Nacional de Planificacion del Ecuador. Permite gestionar planes, programas, proyectos e indicadores alineados al Plan Nacional de Desarrollo y los ODS.</p>
-        </div>
-    </div>
 </x-app-layout>
