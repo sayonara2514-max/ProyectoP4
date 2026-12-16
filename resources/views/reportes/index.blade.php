@@ -43,7 +43,7 @@
             </div>
             <p class="text-xs text-gray-500 mt-1"
                x-text="['auditoria', 'actividad'].includes(reporte)
-                   ? 'Se filtra por la fecha y hora de cada accion. Deje vacio para incluir todo.'
+                   ? 'Se filtra por la fecha en que se realizo cada accion. Deje vacio para incluir todo.'
                    : 'Se filtra por la fecha de registro en el sistema. Deje vacio para incluir todo.'"></p>
         </fieldset>
         <p x-show="reporte === 'ods'" x-cloak class="text-sm text-gray-500">
