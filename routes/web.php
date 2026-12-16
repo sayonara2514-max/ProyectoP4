@@ -72,8 +72,7 @@ Route::middleware(['auth'])->group(function () {
     // ODS y PDN
     Route::get('ods', [\App\Http\Controllers\OdsController::class, 'index'])->name('ods.index');
     Route::get('ods/{ods}', [\App\Http\Controllers\OdsController::class, 'show'])->name('ods.show');
-    Route::get('pdn', [\App\Http\Controllers\PdnController::class, 'index'])->name('pdn.index');
-    Route::get('pdn/{pdn}', [\App\Http\Controllers\PdnController::class, 'show'])->name('pdn.show');
+  
 
     // Auditoria y Reportes
     Route::middleware('rol:Administrador,Auditor')->group(function () {
